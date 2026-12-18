@@ -110,10 +110,13 @@ h1:focus, h1:focus-visible { outline: none; }
 
 /* ---------- Masthead ---------- */
 .masthead {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
-  padding: 10px 24px;
   border-bottom: 1px solid var(--line);
   background: var(--bg);
+}
+/* Same width and side padding as .phase-body, so the brand lines up with the content below. */
+.masthead-in {
+  max-width: 1200px; margin: 0 auto; padding: 10px 32px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
 }
 body[data-phase='fold'] .masthead { background: var(--stage); color: var(--stage-text); border-color: var(--stage-line); }
 .brand { display: flex; align-items: center; gap: 10px; }
@@ -175,7 +178,7 @@ body[data-phase='fold'] .masthead .icon-btn:hover,
 :root[data-theme='dark'] #theme .i-moon { display: none; }
 
 @media (max-width: 820px) {
-  .masthead { padding: 8px 14px; gap: 8px 12px; }
+  .masthead-in { padding: 8px 16px; gap: 8px 12px; }
   .phase-nav { order: 3; width: 100%; flex: none; }
   .tools { margin-left: auto; }
   .phase-nav .joint { width: 12px; }
@@ -219,15 +222,29 @@ body[data-phase='fold'] .masthead .icon-btn:hover,
 .btn.link:hover { text-decoration: underline; background: transparent; }
 
 /* ---------- Measure ---------- */
-.inputs { flex: 999 1 540px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
-.preview { flex: 1 1 320px; min-width: 0; position: sticky; top: 20px; }
+/* Heading across the top, then form (7) and preview (5) side by side; the preview card
+   stretches to the form's height, capped at the viewport so it stays in view while scrolling. */
+.phase.measure .phase-body {
+  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr;
+  gap: 26px 40px; align-items: stretch;
+}
+.intro { grid-column: 1 / -1; }
+.inputs { min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.preview { min-width: 0; }
+.preview .mat-card {
+  position: sticky; top: 20px; height: 100%; min-height: 360px; max-height: calc(100dvh - 190px);
+  display: flex; flex-direction: column;
+}
+.preview .mat-card svg { flex: 1; min-height: 0; }
 .intro h1 { margin: 0; font-size: 34px; line-height: 1.15; font-weight: 800; font-stretch: 110%; }
 .intro p { margin: 6px 0 0; color: var(--text-2); }
 @media (max-width: 820px) {
+  .phase.measure .phase-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 22px; }
   .intro h1 { font-size: 27px; }
-  .preview { position: static; order: -1; flex-basis: 100%; }
-  .preview .mat-card { padding: 10px; }
-  .preview .mat-card svg { max-height: 150px; }
+  .preview { order: -1; grid-column: 1 / -1; }
+  .intro { order: -2; }
+  .preview .mat-card { position: static; height: auto; min-height: 0; max-height: none; padding: 10px; }
+  .preview .mat-card svg { flex: none; max-height: 150px; }
 }
 
 .field { display: grid; gap: 4px; margin: 0; }
@@ -304,13 +321,14 @@ input[type='number'] { font-variant-numeric: tabular-nums; }
 }
 .mat-card { padding: 18px; }
 .mat-card svg { display: block; width: 100%; height: auto; }
+.mat-card .need { flex: none; margin: 0; padding: 14px 4px 2px; border-top: 1px solid var(--stage-line); color: var(--mat-text); }
+.mat-card .need strong { color: var(--here); }
 .box-top { fill: #e8ece6; } .box-left { fill: #c9d1cb; } .box-right { fill: #aebab3; }
 .box-dim { stroke: var(--here); stroke-width: 2; fill: none; }
 .box-label { fill: var(--here); font: 700 17px var(--font); }
 
-.need { margin: 0; flex: 1; min-width: 220px; }
-.need strong { font-size: 20px; font-stretch: 85%; }
-.need.error { color: var(--error-text); background: var(--error-bg); padding: 8px 12px; border-radius: 8px; }
+.need strong { font-size: 24px; font-stretch: 85%; }
+.mat-card .need.error { color: var(--error-text); background: var(--error-bg); padding: 10px 12px; border: 0; border-radius: 8px; }
 
 /* ---------- Cut ---------- */
 .cut-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
