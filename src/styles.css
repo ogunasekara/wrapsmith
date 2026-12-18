@@ -4,9 +4,9 @@
   palette or theme is one block. Roles:
     --here     gold foil: "you are here" (current phase, current step)
     --primary  the one main action on each screen (ink in light mode, gold in dark)
-    --stage-primary  the main action on the always-dark stage (gold)
+    --stage-primary  the main action on the 3D stage (gold)
     --accent   graphite: selected choices, done states
-    --stage*   the dark 3D stage; --mat the cutting mat
+    --stage*   the 3D fold stage (follows the theme); --mat the cutting mat on the Cut page
 */
 :root {
   /* Ink & Gold Foil */
@@ -27,11 +27,15 @@
   --primary-ink: #ffffff;
   --chip: #16161d;
   --chip-ink: #ffffff;
-  --stage: #16161d;
-  --stage-2: #0f0f14;
-  --stage-text: #ecebe6;
-  --stage-text-2: #a9a8b4;
-  --stage-line: rgba(236, 235, 230, 0.16);
+  --stage: #e4e3dc;
+  --stage-2: #ffffff;
+  --stage-text: #16161d;
+  --stage-text-2: #5b5a66;
+  --stage-line: rgba(22, 22, 29, 0.13);
+  --stage-hover: rgba(22, 22, 29, 0.07);
+  --stage-track: rgba(22, 22, 29, 0.14);
+  --stage-track-done: rgba(22, 22, 29, 0.5);
+  --stage-glass: rgba(255, 255, 255, 0.78);
   --stage-primary: #d9a93f;
   --stage-primary-hover: #e6bb5c;
   --stage-primary-ink: #16161d;
@@ -71,6 +75,10 @@
   --stage-text: #ecebe6;
   --stage-text-2: #a9a8b4;
   --stage-line: rgba(236, 235, 230, 0.13);
+  --stage-hover: rgba(236, 235, 230, 0.1);
+  --stage-track: rgba(236, 235, 230, 0.2);
+  --stage-track-done: rgba(236, 235, 230, 0.6);
+  --stage-glass: rgba(11, 11, 15, 0.7);
   --stage-primary: #d9a93f;
   --stage-primary-hover: #e6bb5c;
   --stage-primary-ink: #16161d;
@@ -118,16 +126,13 @@ h1:focus, h1:focus-visible { outline: none; }
   max-width: 1200px; margin: 0 auto; padding: 10px 32px;
   display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px;
 }
-body[data-phase='fold'] .masthead { background: var(--stage); color: var(--stage-text); border-color: var(--stage-line); }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-name { font-size: 20px; line-height: 1; font-weight: 800; font-stretch: 118%; letter-spacing: -0.01em; }
 .brand-mark { width: 30px; height: 30px; color: var(--text); }
-body[data-phase='fold'] .brand-mark { color: var(--stage-text); }
 .brand-mark .top { fill: var(--here); }
 .brand-mark .side { fill: currentColor; }
 .brand-mark .side-2 { fill: currentColor; fill-opacity: 0.72; }
 .brand-mark .ribbon { fill: none; stroke: var(--bg); stroke-width: 4; stroke-linejoin: round; }
-body[data-phase='fold'] .brand-mark .ribbon { stroke: var(--stage); }
 
 .phase-nav { flex: 1; display: flex; justify-content: center; }
 .phase-nav ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 8px; }
@@ -147,20 +152,13 @@ body[data-phase='fold'] .brand-mark .ribbon { stroke: var(--stage); }
 .phase-nav button.done .num { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .phase-nav button[aria-current='step'] { background: var(--chip); color: var(--chip-ink); }
 .phase-nav button[aria-current='step'] .num { background: var(--here); border-color: var(--here); color: var(--here-ink); }
-body[data-phase='fold'] .phase-nav button { color: var(--stage-text-2); }
-body[data-phase='fold'] .phase-nav button:hover { background: rgba(236, 235, 230, 0.1); color: var(--stage-text); }
-body[data-phase='fold'] .phase-nav button[aria-current='step'] { background: var(--here); color: var(--here-ink); }
-body[data-phase='fold'] .phase-nav button.done .num { background: transparent; border-color: currentColor; color: inherit; }
-body[data-phase='fold'] .phase-nav .joint { background: var(--stage-line); }
 
 .tools { display: flex; align-items: center; gap: 8px; }
 .units { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--surface); }
-body[data-phase='fold'] .units { background: transparent; border-color: var(--stage-line); }
 .units label { position: relative; }
 .units input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
 .units span { display: block; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-stretch: 90%; }
 .units input:checked + span { background: var(--chip); color: var(--chip-ink); }
-body[data-phase='fold'] .units input:checked + span { background: var(--stage-text); color: var(--stage); }
 .units input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
 
 .icon-btn {
@@ -169,10 +167,8 @@ body[data-phase='fold'] .units input:checked + span { background: var(--stage-te
 }
 .icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .icon-btn:hover { background: var(--surface-2); }
-body[data-phase='fold'] .masthead .icon-btn,
 .icon-btn.on-stage { background: transparent; border-color: var(--stage-line); color: var(--stage-text); }
-body[data-phase='fold'] .masthead .icon-btn:hover,
-.icon-btn.on-stage:hover { background: rgba(236, 235, 230, 0.1); }
+.icon-btn.on-stage:hover { background: var(--stage-hover); }
 #theme .i-sun { display: none; }
 :root[data-theme='dark'] #theme .i-sun { display: block; }
 :root[data-theme='dark'] #theme .i-moon { display: none; }
@@ -321,7 +317,7 @@ input[type='number'] { font-variant-numeric: tabular-nums; }
 }
 .mat-card { padding: 18px; }
 .mat-card svg { display: block; width: 100%; height: auto; }
-.mat-card .need { flex: none; margin: 0; padding: 14px 4px 2px; border-top: 1px solid var(--stage-line); color: var(--mat-text); }
+.mat-card .need { flex: none; margin: 0; padding: 14px 4px 2px; border-top: 1px solid rgba(236, 235, 230, 0.16); color: var(--mat-text); }
 .mat-card .need strong { color: var(--here); }
 .box-top { fill: #e8ece6; } .box-left { fill: #c9d1cb; } .box-right { fill: #aebab3; }
 .box-dim { stroke: var(--here); stroke-width: 2; fill: none; }
@@ -378,13 +374,13 @@ input[type='number'] { font-variant-numeric: tabular-nums; }
 .viewport canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; }
 .view-buttons {
   position: absolute; top: 14px; right: 14px; display: flex; gap: 2px; z-index: 1;
-  padding: 3px; border-radius: 10px; background: rgba(11, 11, 15, 0.7); backdrop-filter: blur(4px);
+  padding: 3px; border-radius: 10px; background: var(--stage-glass); border: 1px solid var(--stage-line); backdrop-filter: blur(4px);
 }
 .view-buttons button {
   border: 0; background: transparent; color: var(--stage-text);
   min-height: 34px; padding: 0 12px; border-radius: 7px; font-size: 13px; cursor: pointer;
 }
-.view-buttons button:hover { background: rgba(236, 235, 230, 0.16); }
+.view-buttons button:hover { background: var(--stage-hover); }
 
 .stepper {
   background: var(--stage-2); border-top: 1px solid var(--stage-line);
@@ -398,9 +394,9 @@ input[type='number'] { font-variant-numeric: tabular-nums; }
   width: 100%; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; position: relative;
 }
 .progress button::before {
-  content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 2px; background: rgba(236, 235, 230, 0.2);
+  content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 2px; background: var(--stage-track);
 }
-.progress button.done::before { background: rgba(236, 235, 230, 0.6); }
+.progress button.done::before { background: var(--stage-track-done); }
 .progress button.now::before { background: var(--here); height: 6px; top: 9px; }
 .progress button:focus-visible { outline-offset: 0; }
 .step-body { grid-area: body; min-height: 100px; }
@@ -413,10 +409,10 @@ input[type='number'] { font-variant-numeric: tabular-nums; }
 .controls { grid-area: controls; display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
 .controls .icon-btn { width: 46px; height: 46px; }
 .stepper .btn { background: transparent; border-color: var(--stage-line); color: var(--stage-text); }
-.stepper .btn:hover { background: rgba(236, 235, 230, 0.1); }
+.stepper .btn:hover { background: var(--stage-hover); }
 .stepper .btn.primary { background: var(--stage-primary); border-color: var(--stage-primary); color: var(--stage-primary-ink); }
 .stepper .btn.primary:hover { background: var(--stage-primary-hover); border-color: var(--stage-primary-hover); }
-.stepper .btn[aria-pressed='true'] { background: rgba(236, 235, 230, 0.16); }
+.stepper .btn[aria-pressed='true'] { background: var(--stage-track); }
 
 .more { position: relative; }
 .more summary { list-style: none; }

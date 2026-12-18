@@ -89,17 +89,18 @@ export function innerTexture(): Texture {
   return finish(c);
 }
 
-/** Self-healing cutting mat: green with a 1 cm / 5 cm grid. One tile = 10 cm. */
-export function matTexture(): Texture {
+/** Cutting mat with a 1 cm / 5 cm grid, in the page's light or dark theme. One tile = 10 cm. */
+export function matTexture(dark = true): Texture {
   const [c, g] = canvas(512);
-  g.fillStyle = '#26262f'; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = 'rgba(236,235,230,0.08)'; g.lineWidth = 1;
+  const ink = dark ? '236,235,230' : '22,22,29';
+  g.fillStyle = dark ? '#26262f' : '#cfcec6'; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = `rgba(${ink},0.08)`; g.lineWidth = 1;
   for (let i = 0; i <= 10; i++) {
     const p = (i * 512) / 10;
     g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
     g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
   }
-  g.strokeStyle = 'rgba(236,235,230,0.22)'; g.lineWidth = 2;
+  g.strokeStyle = `rgba(${ink},${dark ? 0.22 : 0.2})`; g.lineWidth = 2;
   for (const p of [0, 256, 512]) {
     g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
     g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();

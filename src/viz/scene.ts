@@ -88,6 +88,7 @@ export class WrapScene {
     matGeo.rotateX(-Math.PI / 2);
     this.textures.mat.repeat.set(100, 100);
     const floor = new Mesh(matGeo, new MeshStandardMaterial({ map: this.textures.mat, roughness: 0.9 }));
+    this.floor = floor;
     floor.position.y = -0.4;
     floor.receiveShadow = true;
     this.scene.add(floor);
@@ -118,10 +119,18 @@ export class WrapScene {
   }
 
   private sun: DirectionalLight;
+  private floor: Mesh;
 
-  /** Background behind the mat, so the stage follows the page theme. */
-  setBackground(color: string) {
-    if (color) (this.scene.background as Color).set(color);
+  /** Background and cutting mat, so the stage follows the page theme. */
+  setTheme(background: string, dark: boolean) {
+    if (background) (this.scene.background as Color).set(background);
+    const mat = matTexture(dark);
+    mat.repeat.set(100, 100);
+    const material = this.floor.material as MeshStandardMaterial;
+    material.map = mat;
+    material.needsUpdate = true;
+    this.textures.mat.dispose();
+    this.textures.mat = mat;
   }
 
   private resize() {

@@ -433,7 +433,7 @@ function applyTheme(theme: 'light' | 'dark') {
   document.documentElement.dataset.theme = theme;
   const btn = $('theme');
   btn.setAttribute('aria-pressed', String(theme === 'dark'));
-  scene.setBackground(getComputedStyle(document.documentElement).getPropertyValue('--stage').trim());
+  scene.setTheme(getComputedStyle(document.documentElement).getPropertyValue('--stage').trim(), theme === 'dark');
 }
 
 function initTheme() {
