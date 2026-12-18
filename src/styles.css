@@ -436,6 +436,10 @@ kbd { font: inherit; padding: 0 5px; border: 1px solid var(--stage-line); border
   .step-body { min-height: 0; }
   .controls .btn { flex: 1; padding-inline: 8px; }
   .controls .btn.primary { flex: 2; }
+  /* The menu button sits at the left end here, so anchor the panel to the whole controls row instead of the button. */
+  .controls { position: relative; }
+  .more { position: static; }
+  .more-panel { left: 0; right: 0; width: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
