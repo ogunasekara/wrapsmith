@@ -15,7 +15,7 @@ import { boxTextures, innerTexture, matTexture, paperTexture, type PaperLook } f
 const EPS0 = 0.06; // base gap between paper and gift (cm)
 const EPS = 0.07; // gap per layer (cm)
 const TILE = 14; // pattern repeat in cm
-const HIGHLIGHT = new Color('#f2c230');
+const HIGHLIGHT = new Color('#d9a93f');
 
 interface PanelView {
   id: string;
@@ -69,10 +69,10 @@ export class WrapScene {
     this.renderer.domElement.setAttribute('aria-label', '3D view of the wrapping step. Drag to turn, scroll or pinch to zoom.');
     this.renderer.domElement.setAttribute('role', 'img');
 
-    this.scene.background = new Color('#203f37');
+    this.scene.background = new Color('#16161d');
     this.textures = { inner: innerTexture(), box: boxTextures(), mat: matTexture() };
 
-    const hemi = new HemisphereLight('#fff8ec', '#29483f', 1.1);
+    const hemi = new HemisphereLight('#fff8ec', '#2a2a35', 1.1);
     this.scene.add(hemi, new AmbientLight('#ffffff', 0.25));
     const sun = new DirectionalLight('#ffffff', 2.0);
     sun.position.set(60, 140, 90);
@@ -118,6 +118,11 @@ export class WrapScene {
   }
 
   private sun: DirectionalLight;
+
+  /** Background behind the mat, so the stage follows the page theme. */
+  setBackground(color: string) {
+    if (color) (this.scene.background as Color).set(color);
+  }
 
   private resize() {
     const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1;
@@ -174,7 +179,7 @@ export class WrapScene {
       g.matrixAutoUpdate = false;
       const mf = new Mesh(geo, front), mb = new Mesh(geo, back);
       mf.castShadow = mb.castShadow = true;
-      const outlineMat = new LineBasicMaterial({ color: '#1e2a26', transparent: true, opacity: 0.22 });
+      const outlineMat = new LineBasicMaterial({ color: '#16161d', transparent: true, opacity: 0.22 });
       const outline = new LineLoop(lineGeometry(panel.poly, outward * 0.01), outlineMat);
       const outline2 = new LineLoop(lineGeometry(panel.poly, -outward * 0.01), outlineMat);
       g.add(mf, mb, outline, outline2);
@@ -206,7 +211,7 @@ export class WrapScene {
         const tOff = side * EPS * 0.4;
         const tGeo = polyGeometry(tape.poly, tOff, uvOf);
         const mat = new MeshStandardMaterial({
-          color: tape.kind === 'regular' ? '#cfe9f5' : '#f2c230',
+          color: tape.kind === 'regular' ? '#cfe9f5' : '#d9a93f',
           transparent: true,
           opacity: tape.kind === 'regular' ? 0.7 : 0.95,
           roughness: 0.2,
@@ -298,7 +303,7 @@ export class WrapScene {
       // A fold ridge only exists once the fold is mostly closed.
       if (p.bead) p.bead.visible = Math.abs(st.angles.get(p.id) ?? 0) > 150;
       const active = moving.has(p.id);
-      p.outline.color.set(active ? HIGHLIGHT : '#1e2a26');
+      p.outline.color.set(active ? HIGHLIGHT : '#16161d');
       p.outline.opacity = active ? 0.9 : 0.22;
       p.back.emissive.copy(HIGHLIGHT);
       p.back.emissiveIntensity = active ? 0.12 * glow : 0;
@@ -439,11 +444,11 @@ function lineGeometry(poly: Poly, y: number): BufferGeometry {
   return g;
 }
 
-const RIBBON = '#c8323c';
+const RIBBON = '#d9a93f';
 
 function ribbon(sx: number, sy: number, sz: number): Group {
   const g = new Group();
-  const mat = new MeshStandardMaterial({ color: RIBBON, roughness: 0.35, metalness: 0.05, emissive: new Color('#3a0508'), emissiveIntensity: 0.3 });
+  const mat = new MeshStandardMaterial({ color: RIBBON, roughness: 0.35, metalness: 0.05, emissive: new Color('#3a2a05'), emissiveIntensity: 0.3 });
   const o = 0.55, t = 0.12, w = Math.min(2.2, Math.max(1.2, Math.min(sx, sz) * 0.08));
   const add = (gx: number, gy: number, gz: number, x: number, y: number, z: number) => {
     const m = new Mesh(new BoxGeometry(gx, gy, gz), mat);

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .side { fill: #16161d; }
+    .ribbon { stroke: #f5f4f0; }
+    @media (prefers-color-scheme: dark) {
+      .side { fill: #ecebe6; }
+      .ribbon { stroke: #0e0e12; }
+    }
+  </style>
+  <path d="M32 8l24 12-24 12L8 20z" fill="#d9a93f" />
+  <path class="side" d="M8 20l24 12v24L8 44z" />
+  <path class="side" d="M56 20L32 32v24l24-12z" fill-opacity="0.72" />
+  <path class="ribbon" d="M20 14l24 12v24" fill="none" stroke-width="5" stroke-linejoin="round" />
+</svg>

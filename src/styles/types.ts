@@ -97,5 +97,10 @@ export interface WrapStyle {
   /** Small inline SVG path data used for the style picker icon (24×24 box). */
   icon: string;
   options?: StyleOption[];
+  /**
+   * Parked: the style still plans and is still tested, but the UI does not
+   * offer it. See "Parked styles" in the README before un-hiding one.
+   */
+  hidden?: boolean;
   plan(input: PlanInput): WrapPlan;
 }

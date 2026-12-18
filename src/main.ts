@@ -1,6 +1,6 @@
 import './styles.css';
 import { SHAPES, shapeById } from './shapes';
-import { STYLES, styleById } from './styles';
+import { OFFERED_STYLES, styleById } from './styles';
 import type { BowSize, WrapOptions, WrapPlan } from './styles/types';
 import { renderCutPlan } from './ui/cutPlan';
 import { fmtCut, fmtLong, fromUnit, toUnit, type Unit } from './units';
@@ -37,6 +37,7 @@ const ROLLS = [
   { id: 'custom', label: 'Other width…', cm: 0 },
 ];
 
+// Storage keys keep the app's old name (Wrap Bench) so saved settings survive the rename.
 const STORAGE_KEY = 'wrap-bench:v1';
 const guessUnit: Unit = /^en-(US|LR|MM)/.test(navigator.language) ? 'in' : 'cm';
 
@@ -62,7 +63,12 @@ const defaults: AppState = {
 function load(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...defaults, ...JSON.parse(raw) };
+    if (raw) {
+      const saved: AppState = { ...defaults, ...JSON.parse(raw) };
+      // A parked style may have been saved before it was hidden.
+      if (styleById(saved.style).hidden || styleById(saved.style).id !== saved.style) saved.style = 'classic';
+      return saved;
+    }
   } catch { /* ignore broken storage */ }
   return structuredClone(defaults);
 }
@@ -123,7 +129,7 @@ function buildInputs() {
   // Shape (only boxes today; the select is ready for more)
   const shapeSel = $<HTMLSelectElement>('shape');
   shapeSel.replaceChildren(...SHAPES.map((s) => new Option(s.label, s.id, false, s.id === state.shape)));
-  shapeSel.disabled = SHAPES.length < 2;
+  $('shape-wrap').hidden = SHAPES.length < 2;
   shapeSel.onchange = () => { state.shape = shapeSel.value; buildInputs(); update(); };
 
   const shape = shapeById(state.shape);
@@ -132,7 +138,7 @@ function buildInputs() {
 
   // Styles
   const styles = $('styles');
-  styles.replaceChildren(...STYLES.filter((s) => s.supports.includes(state.shape)).map((s) => {
+  styles.replaceChildren(...OFFERED_STYLES.filter((s) => s.supports.includes(state.shape)).map((s) => {
     const l = document.createElement('label');
     l.className = 'style-pick';
     l.innerHTML = `<input type="radio" name="style" value="${s.id}" ${s.id === state.style ? 'checked' : ''} />
@@ -282,6 +288,7 @@ function msg(kind: string, text: string) {
 let updateTimer = 0;
 function update(resetSteps = false) {
   save();
+  renderSummaries();
   clearTimeout(updateTimer);
   updateTimer = window.setTimeout(() => replan(resetSteps), 80);
 }
@@ -289,8 +296,10 @@ function update(resetSteps = false) {
 function replan(resetSteps: boolean) {
   const shape = shapeById(state.shape);
   const problems = shape.validate(state.dims);
+  renderBoxPreview();
   if (problems.length) {
     $('messages').replaceChildren(...problems.map((t) => msg('error', t)));
+    renderNeed(problems[0]);
     return;
   }
   const o = options();
@@ -298,6 +307,7 @@ function replan(resetSteps: boolean) {
   plan = styleById(state.style).plan({ shape: state.shape, dims: state.dims, options: o });
   scene.setPlan(plan, { look: state.look, options: o });
   renderFigures(plan, o);
+  renderNeed(plan.errors[0] ?? null);
   renderCutPlan($('mat'), plan, o);
   buildStepUI();
   const n = plan.model.steps.length;
@@ -307,6 +317,138 @@ function replan(resetSteps: boolean) {
   } else {
     player.goto(Math.min(player.step, n), true);
   }
+}
+
+// ----------------------------------------------- summaries and preview -----
+
+const LOOK_LABEL = (id: PaperLook) => PAPER_LOOKS.find((l) => l.id === id)?.label.toLowerCase() ?? id;
+
+/** One-line summaries on the collapsed Paper and Finishing rows. */
+function renderSummaries() {
+  const r = ROLLS.find((x) => x.id === state.roll)!;
+  const rollText = state.roll === 'custom' ? `${show(state.rollCustom)} ${state.unit} roll` : `${r.label.replace(/ \(.*\)/, '')} roll`;
+  const paper = [rollText, state.directional ? `pattern runs ${state.patternUp} the roll` : LOOK_LABEL(state.look)];
+  $('paper-sum').textContent = paper.join(' · ');
+
+  const s = styleById(state.style);
+  const finish = [state.tape === 'double' ? 'Double-sided tape' : 'Regular tape'];
+  if (state.hem && (s.id === 'classic' || s.id === 'pillow')) finish.push('hem');
+  if (s.id !== 'furoshiki') finish.push(state.ribbon ? `ribbon, ${state.bow} bow` : 'no ribbon');
+  $('finish-sum').textContent = finish.join(' · ');
+}
+
+/** The bottom bar on Measure: how much paper, or what's wrong. */
+function renderNeed(error: string | null) {
+  const need = $('need');
+  need.classList.toggle('error', !!error);
+  if (error) { need.textContent = error; return; }
+  if (!plan) return;
+  const o = options();
+  const roll = state.roll === 'custom' ? `${show(state.rollCustom)} ${state.unit}` : ROLLS.find((x) => x.id === state.roll)!.label.replace(/ \(.*\)/, '');
+  need.innerHTML = plan.material === 'cloth-or-paper'
+    ? `You'll need a <strong>${fmtCut(plan.cutLength, o.unit)}</strong> square`
+    : `You'll need <strong>${fmtCut(plan.cutLength, o.unit)}</strong> off your ${roll} roll`;
+}
+
+/** A simple isometric box with its dimensions, so you can check what you typed. */
+function renderBoxPreview() {
+  const svg = $('box-preview');
+  const shape = shapeById(state.shape);
+  const [a, b, c] = shape.params.map((p) => state.dims[p.key] ?? p.defaultCm);
+  if (![a, b, c].every((v) => Number.isFinite(v) && v > 0)) { svg.replaceChildren(); return; }
+  const cos = Math.cos(Math.PI / 6), sin = Math.sin(Math.PI / 6);
+  // Length runs down-right, width down-left, height up.
+  const iso = (x: number, z: number, y: number): [number, number] => [(x - z) * cos, (x + z) * sin - y];
+  const corners = [iso(0, 0, 0), iso(a, 0, 0), iso(0, b, 0), iso(a, b, 0), iso(0, 0, c), iso(a, 0, c), iso(0, b, c), iso(a, b, c)];
+  const xs = corners.map((p) => p[0]), ys = corners.map((p) => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const k = Math.min(300 / (maxX - minX), 210 / (maxY - minY));
+  const P = (x: number, z: number, y: number) => {
+    const [px, py] = iso(x, z, y);
+    return [(px - (minX + maxX) / 2) * k + 200, (py - (minY + maxY) / 2) * k + 140] as [number, number];
+  };
+  const poly = (pts: [number, number][], cls: string) => `<polygon class="${cls}" points="${pts.map((p) => p.map((v) => v.toFixed(1)).join(',')).join(' ')}"/>`;
+  const top = poly([P(0, 0, c), P(a, 0, c), P(a, b, c), P(0, b, c)], 'box-top');
+  const left = poly([P(a, 0, c), P(a, b, c), P(a, b, 0), P(a, 0, 0)], 'box-left');
+  const right = poly([P(0, b, c), P(a, b, c), P(a, b, 0), P(0, b, 0)], 'box-right');
+  const off = 12;
+  const line = (p: [number, number], q: [number, number], dx: number, dy: number) =>
+    `<path class="box-dim" d="M${(p[0] + dx).toFixed(1)} ${(p[1] + dy).toFixed(1)} L${(q[0] + dx).toFixed(1)} ${(q[1] + dy).toFixed(1)}"/>`;
+  const mid = (p: [number, number], q: [number, number]) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const label = (pt: number[], dx: number, dy: number, text: string, anchor = 'middle') =>
+    `<text class="box-label" x="${(pt[0] + dx).toFixed(1)}" y="${(pt[1] + dy).toFixed(1)}" text-anchor="${anchor}">${text}</text>`;
+  const u = state.unit;
+  const L1 = P(0, b, 0), L2 = P(a, b, 0); // length edge, front-left bottom
+  const W1 = P(a, 0, 0), W2 = P(a, b, 0); // width edge, front-right bottom
+  const H1 = P(a, 0, 0), H2 = P(a, 0, c); // height edge, right side
+  svg.innerHTML = top + left + right
+    + line(L1, L2, -off * cos, off * sin) + label(mid(L1, L2), -off * 2.6, off * 2.2, `${show(a)} ${u}`)
+    + line(W1, W2, off * cos, off * sin) + label(mid(W1, W2), off * 2.6, off * 2.2, `${show(b)} ${u}`)
+    + line(H1, H2, off, 0) + label(mid(H1, H2), off * 1.8, 6, `${show(c)} ${u}`, 'start');
+  svg.setAttribute('aria-label', `Box, ${shape.params.map((p, i) => `${p.label.toLowerCase()} ${show([a, b, c][i])} ${u}`).join(', ')}`);
+}
+
+// -------------------------------------------------------------- phases -----
+
+type Phase = 'measure' | 'cut' | 'fold';
+const PHASES: Phase[] = ['measure', 'cut', 'fold'];
+let phase: Phase = 'measure';
+const phaseFromHash = (): Phase => (PHASES as string[]).includes(location.hash.slice(1)) ? (location.hash.slice(1) as Phase) : 'measure';
+
+function setPhase(next: Phase, focus = true) {
+  phase = next;
+  document.body.dataset.phase = next;
+  for (const sec of document.querySelectorAll<HTMLElement>('.phase')) sec.hidden = sec.dataset.phase !== next;
+  const idx = PHASES.indexOf(next);
+  document.querySelectorAll<HTMLButtonElement>('.phase-nav button').forEach((b, i) => {
+    b.classList.toggle('done', i < idx);
+    b.querySelector('.num')!.textContent = i < idx ? '✓' : String(i + 1);
+    if (i === idx) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.phase-nav .joint').forEach((j, i) => j.classList.toggle('done', i < idx));
+  if (next !== 'fold' && player.playing) { player.playing = false; syncButtons(); }
+  if (location.hash.slice(1) !== next) history.replaceState(null, '', `#${next}`);
+  if (focus) {
+    window.scrollTo(0, 0);
+    const heading = { measure: 'measure-h', cut: 'cut-h', fold: 'step-title' }[next];
+    $(heading).focus({ preventScroll: true });
+  }
+}
+
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-go]')) {
+  b.addEventListener('click', () => setPhase(b.dataset.go as Phase));
+}
+window.addEventListener('hashchange', () => setPhase(phaseFromHash()));
+
+// --------------------------------------------------------------- print -----
+
+$('print').onclick = () => window.print();
+window.addEventListener('beforeprint', () => { $('step-list').closest('details')!.open = true; });
+
+// --------------------------------------------------------------- theme -----
+
+const THEME_KEY = 'wrap-bench:theme';
+
+function applyTheme(theme: 'light' | 'dark') {
+  document.documentElement.dataset.theme = theme;
+  const btn = $('theme');
+  btn.setAttribute('aria-pressed', String(theme === 'dark'));
+  scene.setBackground(getComputedStyle(document.documentElement).getPropertyValue('--stage').trim());
+}
+
+function initTheme() {
+  const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  applyTheme(current);
+  $('theme').onclick = () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch { /* private mode */ }
+    applyTheme(next);
+  };
+  // Follow the system setting until the person picks one themselves.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    try { if (localStorage.getItem(THEME_KEY)) return; } catch { /* ignore */ }
+    applyTheme(e.matches ? 'dark' : 'light');
+  });
 }
 
 // -------------------------------------------------------------- player -----
@@ -378,7 +520,7 @@ function buildStepUI() {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = s.title;
-    b.onclick = () => { player.playing = false; player.goto(i + 1); $('stage').scrollIntoView({ behavior: 'smooth' }); };
+    b.onclick = () => { player.playing = false; setPhase('fold'); player.goto(i + 1); };
     const p = document.createElement('div');
     p.textContent = s.text;
     li.append(b, p);
@@ -424,6 +566,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('.view-buttons butt
   b.onclick = () => scene.setView(b.dataset.view as 'iso' | 'top' | 'end', false, player.step);
 }
 document.addEventListener('keydown', (e) => {
+  if (phase !== 'fold') return;
   const tag = (e.target as HTMLElement).tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowRight') { player.playing = false; player.next(); }
@@ -435,6 +578,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 buildInputs();
+renderSummaries();
+initTheme();
+setPhase(phaseFromHash(), false);
 replan(true);
 // Expose for debugging and automated screenshots.
-(window as unknown as { wrapBench: unknown }).wrapBench = { state, player, scene, update: () => replan(false) };
+(window as unknown as { wrapsmith: unknown }).wrapsmith = { state, player, scene, update: () => replan(false) };

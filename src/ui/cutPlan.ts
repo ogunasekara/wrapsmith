@@ -42,26 +42,26 @@ export function renderCutPlan(fig: HTMLElement, plan: WrapPlan, o: WrapOptions) 
   // Grid in the user's unit: 1″ / 6″ or 5 cm / 10 cm.
   const minor = o.unit === 'in' ? CM_PER_IN : 5;
   const major = o.unit === 'in' ? CM_PER_IN * 6 : 10;
-  const grid = el('g', { stroke: 'rgba(214,236,226,0.12)', 'stroke-width': fs * 0.04 }, svg);
+  const grid = el('g', { stroke: 'rgba(236,235,230,0.10)', 'stroke-width': fs * 0.04 }, svg);
   for (let x = 0; x <= vb.x + vb.w; x += minor) el('line', { x1: x, y1: vb.y, x2: x, y2: vb.y + vb.h, 'stroke-opacity': Math.abs(x % major) < 1e-6 ? 2 : 1 }, grid);
   for (let y = 0; y <= vb.y + vb.h; y += minor) el('line', { x1: vb.x, y1: y, x2: vb.x + vb.w, y2: y, 'stroke-opacity': Math.abs(y % major) < 1e-6 ? 2 : 1 }, grid);
 
   // The roll, above the sheet.
-  el('rect', { x: 0, y: -rollBand, width: roll, height: rollBand * 0.82, rx: fs * 0.4, fill: '#d8dfda', stroke: '#9fb0a7', 'stroke-width': fs * 0.06 }, svg);
-  const rl = el('text', { x: roll / 2, y: -rollBand * 0.38, 'font-size': fs * 0.9, 'text-anchor': 'middle', fill: '#2f5d50', 'font-weight': 600 }, svg);
+  el('rect', { x: 0, y: -rollBand, width: roll, height: rollBand * 0.82, rx: fs * 0.4, fill: '#dcdbd5', stroke: '#a9a8b4', 'stroke-width': fs * 0.06 }, svg);
+  const rl = el('text', { x: roll / 2, y: -rollBand * 0.38, 'font-size': fs * 0.9, 'text-anchor': 'middle', fill: '#3d3d52', 'font-weight': 600 }, svg);
   rl.textContent = `Roll, ${fmt(o.rollWidth, o.unit)} wide`;
 
   // Leftover width of the roll that gets trimmed off.
   if (roll > across + 0.3) {
     el('rect', { x: across, y: 0, width: roll - across, height: along, fill: 'url(#hatch)' }, svg);
-    const t = el('text', { x: across + (roll - across) / 2, y: along / 2, 'font-size': fs * 0.8, 'text-anchor': 'middle', fill: '#e8f1ec', transform: `rotate(-90 ${across + (roll - across) / 2} ${along / 2})` }, svg);
+    const t = el('text', { x: across + (roll - across) / 2, y: along / 2, 'font-size': fs * 0.8, 'text-anchor': 'middle', fill: '#ecebe6', transform: `rotate(-90 ${across + (roll - across) / 2} ${along / 2})` }, svg);
     t.textContent = (roll - across) > fs * 2 ? 'trim off' : '';
   }
 
   // Cut piece outline (what comes off the roll) and the sheet shape inside it.
   el('rect', { x: 0, y: 0, width: across, height: along, fill: 'url(#hatch)', stroke: 'rgba(247,247,242,0.5)', 'stroke-width': fs * 0.05 }, svg);
   const sheet = plan.sheet.map(P);
-  el('polygon', { points: pts(sheet), fill: '#f7f7f2', stroke: '#1e2a26', 'stroke-width': fs * 0.06, filter: '' }, svg);
+  el('polygon', { points: pts(sheet), fill: '#f7f7f2', stroke: '#16161d', 'stroke-width': fs * 0.06, filter: '' }, svg);
 
   // Creases.
   const creases = el('g', { 'stroke-width': fs * 0.07, fill: 'none', 'stroke-linecap': 'round' }, svg);
@@ -73,7 +73,7 @@ export function renderCutPlan(fig: HTMLElement, plan: WrapPlan, o: WrapOptions) 
     const a = P(c.a), b = P(c.b);
     el('line', {
       x1: a[0], y1: a[1], x2: b[0], y2: b[1],
-      stroke: c.kind === 'valley' ? '#46564f' : '#c8323c',
+      stroke: c.kind === 'valley' ? '#5b5a66' : '#c8323c',
       'stroke-dasharray': c.kind === 'valley' ? `${fs * 0.5} ${fs * 0.35}` : `${fs * 0.12} ${fs * 0.3}`,
       'stroke-opacity': 0.75,
     }, creases);
@@ -95,7 +95,7 @@ export function renderCutPlan(fig: HTMLElement, plan: WrapPlan, o: WrapOptions) 
   for (const t of plan.model.tapes) {
     el('polygon', {
       points: pts(t.poly.map(P)),
-      fill: t.kind === 'regular' ? '#cfe9f5' : '#f2c230',
+      fill: t.kind === 'regular' ? '#cfe9f5' : '#d9a93f',
       stroke: t.kind === 'regular' ? '#3b8fb5' : '#a06d00',
       'stroke-width': fs * 0.05,
       opacity: 0.95,
@@ -112,7 +112,7 @@ export function renderCutPlan(fig: HTMLElement, plan: WrapPlan, o: WrapOptions) 
   }
 
   // Dimensions.
-  const dimG = el('g', { stroke: '#e8f1ec', 'stroke-width': fs * 0.06, fill: '#e8f1ec' }, svg);
+  const dimG = el('g', { stroke: '#ecebe6', 'stroke-width': fs * 0.06, fill: '#ecebe6' }, svg);
   const yDim = along + fs * 1.6;
   el('line', { x1: 0, y1: yDim, x2: across, y2: yDim }, dimG);
   el('line', { x1: 0, y1: yDim - fs * 0.5, x2: 0, y2: yDim + fs * 0.5 }, dimG);
@@ -127,8 +127,8 @@ export function renderCutPlan(fig: HTMLElement, plan: WrapPlan, o: WrapOptions) 
   th.textContent = fmtCut(along, o.unit);
 
   // Cut line under the sheet.
-  el('line', { x1: -pad * 0.4, y1: along, x2: roll + pad * 0.4, y2: along, stroke: '#f2c230', 'stroke-width': fs * 0.09, 'stroke-dasharray': `${fs * 0.6} ${fs * 0.3}` }, svg);
-  const sc = el('text', { x: roll + pad * 0.1, y: along - fs * 0.45, 'font-size': fs * 0.85, 'text-anchor': 'end', fill: '#f2c230', 'font-weight': 700 }, svg);
+  el('line', { x1: -pad * 0.4, y1: along, x2: roll + pad * 0.4, y2: along, stroke: '#d9a93f', 'stroke-width': fs * 0.09, 'stroke-dasharray': `${fs * 0.6} ${fs * 0.3}` }, svg);
+  const sc = el('text', { x: roll + pad * 0.1, y: along - fs * 0.45, 'font-size': fs * 0.85, 'text-anchor': 'end', fill: '#d9a93f', 'font-weight': 700 }, svg);
   sc.textContent = '✂ cut';
 
   // Legend.

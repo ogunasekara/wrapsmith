@@ -59,6 +59,7 @@ export const STYLES: WrapStyle[] = [
     label: 'Pillow ends',
     blurb: 'Rolled like the classic, but the ends curl softly shut instead of folding flat.',
     supports: ['box'],
+    hidden: true, // Parked: see README, "Parked styles".
     icon: 'M5 8h14v8H5z M5 8c-3 1-3 7 0 8 M19 8c3 1 3 7 0 8',
     plan: (input) => planTube(input, 'pillow'),
   },
@@ -67,6 +68,7 @@ export const STYLES: WrapStyle[] = [
     label: 'Cloth',
     blurb: 'Japanese cloth wrap: two corners fold over, two tie in a knot on top. No tape.',
     supports: ['box'],
+    hidden: true, // Parked: see README, "Parked styles".
     icon: 'M7 10h10v10H7z M10 10c-3-6 1-8 2-4 1-4 5-2 2 4',
     options: [
       { key: 'tieTail', label: 'Knot tails', kind: 'length', default: 20, min: 8, max: 50, hint: 'Extra length on each tying corner' },
@@ -82,3 +84,6 @@ export const STYLES: WrapStyle[] = [
 ];
 
 export const styleById = (id: string) => STYLES.find((s) => s.id === id) ?? STYLES[0];
+
+/** Styles the UI offers: everything that isn't parked. */
+export const OFFERED_STYLES = STYLES.filter((s) => !s.hidden);

@@ -1,10 +1,11 @@
-# Wrap Bench
+# Wrapsmith
 
 A single-page gift-wrapping planner. Enter a box's size and your roll width, pick a style,
 and it tells you exactly how much paper to cut, where to put tape, and walks you through the
 folds with a 3D animation you can step through.
 
-Styles: **Classic**, **Diagonal**, **Pleated**, **Pillow ends**, **Cloth** (furoshiki).
+Styles: **Classic**, **Diagonal**, **Pleated**. Two more, **Pillow ends** and **Cloth**
+(furoshiki), are built but parked; see [Parked styles](#parked-styles).
 
 ## Run locally
 
@@ -62,10 +63,25 @@ a new shape also needs a mesh in `viz/scene.ts`.
 Write a `plan()` that builds panels and steps with `FoldBuilder`, and register it in
 `src/styles/index.ts`. Options listed in `options` appear in the sidebar automatically.
 
+## Parked styles
+
+These styles are fully implemented and still covered by the tests, but the UI doesn't offer
+them because they don't look good enough yet. Each has `hidden: true` in
+`src/styles/index.ts`; delete that line to bring a style back. A saved session that used a
+parked style falls back to Classic.
+
+| Style | id | Code | Why it's parked |
+| --- | --- | --- | --- |
+| Pillow ends | `pillow` | `planTube(input, 'pillow')` in `src/styles/tube.ts` | The ends are drawn as curled strips and the soft pinch at the corners is only approximated, so the animation doesn't look like real pillow ends. |
+| Cloth (furoshiki) | `furoshiki` | `planEnvelope(input, { mode: 'tie' })` in `src/styles/envelope.ts`, knot in `src/viz/scene.ts` | The cloth is shown as stiff panels, the knot is a stand-in model, and spare cloth at the corners is gathered instead of simulated. |
+
+Things to check when un-hiding one:
+
+- `syncVisibility()` and `options()` in `src/main.ts` still special-case `furoshiki` (no hem, tape or
+  ribbon) and `pillow` (hem allowed); keep those branches.
+- The style picker grid is sized for the offered styles; check it still fits.
+
 ## Known simplifications
 
-- Pillow ends are drawn as curled strips; the soft pinch at the corners is approximated.
-- The cloth (furoshiki) wrap is shown as stiff panels. The knot is a stand-in model, and spare cloth at
-  the corners is gathered rather than simulated.
 - The diagonal style is the symmetric "corners meet on top" diagonal wrap, not the
   asymmetric Japanese department-store wrap (*naname-tsutsumi*).

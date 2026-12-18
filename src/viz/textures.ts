@@ -92,14 +92,14 @@ export function innerTexture(): Texture {
 /** Self-healing cutting mat: green with a 1 cm / 5 cm grid. One tile = 10 cm. */
 export function matTexture(): Texture {
   const [c, g] = canvas(512);
-  g.fillStyle = '#2f5d50'; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = 'rgba(214,236,226,0.10)'; g.lineWidth = 1;
+  g.fillStyle = '#26262f'; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = 'rgba(236,235,230,0.08)'; g.lineWidth = 1;
   for (let i = 0; i <= 10; i++) {
     const p = (i * 512) / 10;
     g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
     g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
   }
-  g.strokeStyle = 'rgba(214,236,226,0.28)'; g.lineWidth = 2;
+  g.strokeStyle = 'rgba(236,235,230,0.22)'; g.lineWidth = 2;
   for (const p of [0, 256, 512]) {
     g.beginPath(); g.moveTo(p, 0); g.lineTo(p, 512); g.stroke();
     g.beginPath(); g.moveTo(0, p); g.lineTo(512, p); g.stroke();
