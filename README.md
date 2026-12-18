@@ -4,7 +4,7 @@ A single-page gift-wrapping planner. Enter a box's size and your roll width, pic
 and it tells you exactly how much paper to cut, where to put tape, and walks you through the
 folds with a 3D animation you can step through.
 
-Styles: **Classic**, **Diagonal**, **Pleated**, **Pillow ends**, **Furoshiki**.
+Styles: **Classic**, **Diagonal**, **Pleated**, **Pillow ends**, **Cloth** (furoshiki).
 
 ## Run locally
 
@@ -65,7 +65,7 @@ Write a `plan()` that builds panels and steps with `FoldBuilder`, and register i
 ## Known simplifications
 
 - Pillow ends are drawn as curled strips; the soft pinch at the corners is approximated.
-- Furoshiki cloth is shown as stiff panels. The knot is a stand-in model, and spare cloth at
+- The cloth (furoshiki) wrap is shown as stiff panels. The knot is a stand-in model, and spare cloth at
   the corners is gathered rather than simulated.
 - The diagonal style is the symmetric "corners meet on top" diagonal wrap, not the
   asymmetric Japanese department-store wrap (*naname-tsutsumi*).

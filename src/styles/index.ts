@@ -64,7 +64,7 @@ export const STYLES: WrapStyle[] = [
   },
   {
     id: 'furoshiki',
-    label: 'Furoshiki',
+    label: 'Cloth',
     blurb: 'Japanese cloth wrap: two corners fold over, two tie in a knot on top. No tape.',
     supports: ['box'],
     icon: 'M7 10h10v10H7z M10 10c-3-6 1-8 2-4 1-4 5-2 2 4',
