@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Enter your gift's size and get exact cut dimensions, tape spots and an animated, step-by-step wrapping guide." />
+    <title>Wrap Bench: gift wrapping planner</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='9' width='24' height='19' rx='2' fill='%23c8323c'/%3E%3Cpath d='M16 9v19M4 16h24' stroke='%23f2c230' stroke-width='3'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <a class="skip" href="#stage">Skip to the wrapping steps</a>
+    <header class="masthead">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="9" width="24" height="19" rx="2" /><path d="M16 9v19M4 16h24" /><path d="M16 9c-4-6-9-3-6 0M16 9c4-6 9-3 6 0" /></svg>
+        <h1>Wrap Bench</h1>
+      </div>
+      <p class="tagline">Measure once, cut once, then fold along.</p>
+      <div class="units" role="radiogroup" aria-label="Units">
+        <label><input type="radio" name="unit" value="in" /> <span>in</span></label>
+        <label><input type="radio" name="unit" value="cm" /> <span>cm</span></label>
+      </div>
+    </header>
+
+    <main class="bench">
+      <form class="inputs" id="inputs" autocomplete="off" onsubmit="return false">
+        <fieldset class="group">
+          <legend>Your gift</legend>
+          <label class="field shape-field">
+            <span>Shape</span>
+            <select id="shape"></select>
+          </label>
+          <div class="dims" id="dims"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Style</legend>
+          <div class="styles" id="styles" role="radiogroup" aria-label="Wrapping style"></div>
+          <p class="style-blurb" id="style-blurb"></p>
+          <div id="style-options" class="style-options"></div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Paper</legend>
+          <label class="field">
+            <span>Roll width</span>
+            <select id="roll"></select>
+          </label>
+          <label class="field" id="roll-custom-wrap" hidden>
+            <span>Custom width</span>
+            <span class="with-unit"><input id="roll-custom" type="number" inputmode="decimal" min="5" step="0.25" /><em class="u"></em></span>
+          </label>
+          <div class="field">
+            <span id="look-label">Paper in the preview</span>
+            <div class="swatches" id="looks" role="radiogroup" aria-labelledby="look-label"></div>
+          </div>
+          <label class="check"><input type="checkbox" id="directional" /> <span>My paper has a pattern with an up and down</span></label>
+          <label class="field" id="pattern-up-wrap" hidden>
+            <span>The pattern's up points</span>
+            <select id="pattern-up">
+              <option value="along">along the roll</option>
+              <option value="across">across the roll</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Finishing</legend>
+          <div class="field">
+            <span id="tape-label">Tape</span>
+            <div class="segmented" role="radiogroup" aria-labelledby="tape-label">
+              <label><input type="radio" name="tape" value="regular" /><span>Regular</span></label>
+              <label><input type="radio" name="tape" value="double" /><span>Double-sided</span></label>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="hem" /> <span>Fold a hem on the seam</span></label>
+          <label class="check"><input type="checkbox" id="ribbon" /> <span>Add a ribbon</span></label>
+          <label class="field" id="bow-wrap" hidden>
+            <span>Bow size</span>
+            <select id="bow">
+              <option value="small">Small</option>
+              <option value="medium">Medium</option>
+              <option value="large">Large</option>
+            </select>
+          </label>
+          <details class="advanced">
+            <summary>Allowances</summary>
+            <label class="field">
+              <span>Seam overlap</span>
+              <span class="with-unit"><input id="overlap" type="number" inputmode="decimal" min="0.5" step="0.25" /><em class="u"></em></span>
+            </label>
+            <label class="field">
+              <span>Hem width</span>
+              <span class="with-unit"><input id="hem-width" type="number" inputmode="decimal" min="0.5" step="0.25" /><em class="u"></em></span>
+            </label>
+          </details>
+        </fieldset>
+      </form>
+
+      <section class="stage" id="stage" aria-label="Wrapping steps">
+        <div class="viewport" id="viewport">
+          <div class="view-buttons" role="group" aria-label="Camera">
+            <button type="button" data-view="iso">Angle</button>
+            <button type="button" data-view="top">Above</button>
+            <button type="button" data-view="end">End</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <ol class="progress" id="progress" aria-label="Steps"></ol>
+          <div class="step-body">
+            <p class="step-count" id="step-count"></p>
+            <h2 class="step-title" id="step-title"></h2>
+            <p class="step-text" id="step-text"></p>
+            <p class="step-tip" id="step-tip" hidden></p>
+          </div>
+          <div class="controls">
+            <button type="button" id="prev" class="btn">Back</button>
+            <button type="button" id="replay" class="btn ghost" title="Replay this step (R)">Replay</button>
+            <button type="button" id="play" class="btn ghost" aria-pressed="false">Play all</button>
+            <button type="button" id="next" class="btn primary">Next step</button>
+          </div>
+          <div class="speed">
+            <label for="speed">Speed</label>
+            <input type="range" id="speed" min="0.4" max="2" step="0.1" value="1" />
+          </div>
+        </div>
+      </section>
+
+      <section class="cutsheet" aria-labelledby="cut-heading">
+        <h2 id="cut-heading" class="visually-hidden">Cutting plan</h2>
+        <div class="cut-figures" id="cut-figures"></div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <figure class="mat" id="mat"></figure>
+        <dl class="materials" id="materials"></dl>
+        <details class="all-steps">
+          <summary>All steps as a list</summary>
+          <ol id="step-list"></ol>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
