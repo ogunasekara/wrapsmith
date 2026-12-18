@@ -19,6 +19,10 @@ const HIGHLIGHT = new Color('#f2c230');
 
 interface PanelView {
   id: string;
+  /** Ids of this panel and its ancestors, nearest first. */
+  chain: string[];
+  /** Layer offset along the panel's normal once it is folded. */
+  offset: number;
   bead?: Mesh;
   group: Group;
   outline: LineBasicMaterial;
@@ -161,7 +165,9 @@ export class WrapScene {
       const outward = nw.dot(cw.clone().sub(centre)) < 0 ? -1 : 1;
       const offset = outward * (EPS0 + panel.layer * EPS);
 
-      const geo = polyGeometry(panel.poly, offset, uvOf);
+      // Geometry sits on the panel's own plane; the layer offset is applied
+      // in show() and only grows as the panel folds, so a flat sheet lies flat.
+      const geo = polyGeometry(panel.poly, 0, uvOf);
       const front = new MeshStandardMaterial({ map: this.textures.inner, side: FrontSide, roughness: 0.85, color: isCloth ? '#efe9dc' : '#ffffff' });
       const back = new MeshStandardMaterial({ map: pattern, side: BackSide, roughness: isCloth ? 0.95 : 0.6, metalness: 0 });
       const g = new Group();
@@ -169,8 +175,8 @@ export class WrapScene {
       const mf = new Mesh(geo, front), mb = new Mesh(geo, back);
       mf.castShadow = mb.castShadow = true;
       const outlineMat = new LineBasicMaterial({ color: '#1e2a26', transparent: true, opacity: 0.22 });
-      const outline = new LineLoop(lineGeometry(panel.poly, offset + outward * 0.01), outlineMat);
-      const outline2 = new LineLoop(lineGeometry(panel.poly, offset - outward * 0.01), outlineMat);
+      const outline = new LineLoop(lineGeometry(panel.poly, outward * 0.01), outlineMat);
+      const outline2 = new LineLoop(lineGeometry(panel.poly, -outward * 0.01), outlineMat);
       g.add(mf, mb, outline, outline2);
       let beadMesh: Mesh | undefined;
       if (panel.bead && panel.hinge) {
@@ -180,7 +186,7 @@ export class WrapScene {
           const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
           const bead = new Mesh(new CylinderGeometry(0.24, 0.24, len, 12, 1, true), back.clone());
           (bead.material as MeshStandardMaterial).side = DoubleSide;
-          bead.position.set((a[0] + b[0]) / 2, offset, (a[1] + b[1]) / 2);
+          bead.position.set((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2);
           bead.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), new Vector3(b[0] - a[0], 0, b[1] - a[1]).normalize());
           bead.castShadow = true;
           bead.visible = false;
@@ -189,13 +195,15 @@ export class WrapScene {
         }
       }
       this.assembly.add(g);
-      this.panels.push({ id: panel.id, group: g, outline: outlineMat, front, back, bead: beadMesh });
+      const chain: string[] = [];
+      for (let cur: string | null = panel.id; cur; cur = plan.model.panels.find((q) => q.id === cur)?.parent ?? null) chain.push(cur);
+      this.panels.push({ id: panel.id, chain, offset, group: g, outline: outlineMat, front, back, bead: beadMesh });
 
       for (const tape of plan.model.tapes.filter((t) => t.panel === panel.id)) {
         // Regular tape sits on the outside; double-sided on the plain inside.
         const side = tape.kind === 'regular' ? outward : -outward;
         // Stay within half a layer gap so the tape never pokes through the next sheet.
-        const tOff = offset + side * EPS * 0.4;
+        const tOff = side * EPS * 0.4;
         const tGeo = polyGeometry(tape.poly, tOff, uvOf);
         const mat = new MeshStandardMaterial({
           color: tape.kind === 'regular' ? '#cfe9f5' : '#f2c230',
@@ -275,8 +283,16 @@ export class WrapScene {
     plan.model.steps.forEach((s, i) => {
       if (step > i + 1 || (step === i + 1 && t > 0.55)) s.hide?.forEach((id) => hidden.add(id));
     });
+    const lift = new Matrix4();
+    // How far the whole gift has been flipped (the root panel only leaves the table then).
+    const flipped = Math.min(1, Math.abs(st.assembly.rotX) / 90);
     for (const p of this.panels) {
-      p.group.matrix.copy(tmp.multiplyMatrices(A, mats.get(p.id)!));
+      // Fold progress of this panel's chain: 0 while everything is flat on the
+      // table, 1 once any hinge on the way up to the root is at 90° or more.
+      let k = p.chain.length === 1 ? flipped : 0;
+      for (const id of p.chain) k = Math.max(k, Math.min(1, Math.abs(st.angles.get(id) ?? 0) / 90));
+      lift.makeTranslation(0, p.offset * k, 0);
+      p.group.matrix.copy(tmp.multiplyMatrices(A, mats.get(p.id)!).multiply(lift));
       p.group.matrixWorldNeedsUpdate = true;
       p.group.visible = !hidden.has(p.id);
       // A fold ridge only exists once the fold is mostly closed.
